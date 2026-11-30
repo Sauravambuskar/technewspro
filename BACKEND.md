@@ -33,7 +33,8 @@ different credentials instead, copy `.env.example` to `.env.local` and set `ADMI
 | **Resources** | Whitepapers, ebooks, case studies and press releases; gating, file URL, page count, highlights |
 | **Sections** | Add/rename/reorder categories, toggle them in the nav and on the homepage |
 | **News ticker** | The scrolling headline bar — add, reorder, disable, delete |
-| **Leads** | Captured from gated downloads and partnership enquiries, CSV export |
+| **Ads** | Header, in-article and above-footer campaigns; scheduling, creative, impressions and clicks |
+| **Leads** | Captured from gated downloads, advertising and partnership enquiries, CSV export |
 | **Subscribers** | Newsletter sign-ups, unsubscribe/resubscribe, CSV export |
 | **Inbox** | Messages sent from the new `/contact` page |
 | **Site settings** | Hero, manifesto, resource centre, Why-us points, About copy, industries, contact details, footer, metadata |
@@ -56,6 +57,7 @@ Drafts are invisible to the public site and to the search API until published.
 | `/resources/[type]` | Whitepapers · Ebooks · Case Studies · Press Releases |
 | `/resources/[type]/[slug]` | Detail page; gated ones show the lead form before the download |
 | `/contact` | Contact form plus email, phone and office address |
+| `/promote-with-us` | Advertising options and campaign enquiry form |
 
 `/articles` and the old `/insights/...` paths redirect to `/category/...` (see `next.config.js`).
 SEO: per-page canonicals, Organization / NewsArticle / Report / AboutPage / ContactPage /

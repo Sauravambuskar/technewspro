@@ -20,6 +20,7 @@ const nextConfig = {
     return [
       // The article listing lives at /category; this kept the old path working.
       { source: "/articles", destination: "/category", permanent: true },
+      { source: "/write-for-us", destination: "/promote-with-us", permanent: true },
       { source: "/insights", destination: "/category", permanent: true },
       { source: "/insights/financial-intelligence", destination: "/category/finance-and-fintech", permanent: true },
       { source: "/insights/financial-intelligence/:sub", destination: "/category/finance-and-fintech/:sub", permanent: true },

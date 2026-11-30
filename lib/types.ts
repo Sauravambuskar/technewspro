@@ -539,7 +539,7 @@ export type Lead = {
   jobTitle: string;
   phone: string;
   interest: string;
-  intent: "download" | "syndication" | "partnership" | "general";
+  intent: "download" | "syndication" | "partnership" | "advertising" | "general";
   resourceId: string | null;
   resourceTitle: string;
   message: string;

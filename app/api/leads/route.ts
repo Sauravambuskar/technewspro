@@ -10,7 +10,7 @@ import type { Lead } from "@/lib/types";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const INTENTS: Lead["intent"][] = ["download", "syndication", "partnership", "general"];
+const INTENTS: Lead["intent"][] = ["download", "syndication", "partnership", "advertising", "general"];
 
 export const GET = handler(async (request: Request) => {
   await requireUser();

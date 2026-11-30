@@ -12,7 +12,7 @@ function when(iso: string) {
     : date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-const INTENTS: Array<Lead["intent"] | "all"> = ["all", "download", "syndication", "partnership", "general"];
+const INTENTS: Array<Lead["intent"] | "all"> = ["all", "advertising", "download", "syndication", "partnership", "general"];
 
 export default function LeadTable({ leads }: { leads: Lead[] }) {
   const router = useRouter();
@@ -72,7 +72,7 @@ export default function LeadTable({ leads }: { leads: Lead[] }) {
         {visible.length === 0 ? (
           <p className="adm-empty">
             {leads.length === 0
-              ? "No leads yet. Gated resource downloads and partnership enquiries land here."
+              ? "No leads yet. Advertising enquiries, gated downloads and partnership enquiries land here."
               : "No leads match those filters."}
           </p>
         ) : (
@@ -129,7 +129,7 @@ export default function LeadTable({ leads }: { leads: Lead[] }) {
       {visible.some((lead) => lead.message) && (
         <div className="adm-card">
           <h2>Messages</h2>
-          <p className="adm-card-note">Notes left on partnership and syndication enquiries.</p>
+          <p className="adm-card-note">Notes left on advertising, partnership and syndication enquiries.</p>
           <div className="adm-list">
             {visible
               .filter((lead) => lead.message)

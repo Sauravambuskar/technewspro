@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { NavEntry } from "@/lib/site";
 import type { Ad } from "@/lib/types";
 import BrandMark from "./BrandMark";
+import AdSlot from "./AdSlot";
 
 type SearchHit = { href: string; title: string; tag: string };
 
@@ -77,6 +78,7 @@ export default function SiteHeader({
   const brand = <BrandMark />;
 
   return (
+    <>
     <header className="site-header">
       <div className="header-top">
         <button
@@ -167,7 +169,7 @@ export default function SiteHeader({
             <Link href="/resources" onClick={closeAll}>Resource center</Link>
             <Link href="/about" onClick={closeAll}>About us</Link>
             <Link href="/contact" onClick={closeAll}>Contact us</Link>
-            <Link href="/write-for-us" onClick={closeAll}>Write for us</Link>
+            <Link href="/promote-with-us" onClick={closeAll}>Promote with us</Link>
             <Link href="/#newsletter" onClick={closeAll}>Subscribe</Link>
           </div>
         </div>
@@ -220,5 +222,7 @@ export default function SiteHeader({
         </div>
       )}
     </header>
+    <AdSlot ad={ad} />
+    </>
   );
 }
