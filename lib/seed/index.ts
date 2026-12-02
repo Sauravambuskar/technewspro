@@ -187,7 +187,7 @@ export function seedSettings(): Settings {
     resourcesEyebrow: "RESOURCE CENTER",
     resourcesTitle: "Research you can act on.",
     resourcesBlurb:
-      "Whitepapers, ebooks, case studies and announcements from the Sales Info Pro research desk.",
+      "Whitepapers and announcements from the Sales Info Pro research desk.",
 
     whyEyebrow: "WHY SALES INFO PRO",
     whyTitle: "Built for operators,\nnot for headlines.",

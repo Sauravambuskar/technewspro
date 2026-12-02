@@ -8,7 +8,8 @@ import { listResources } from "@/lib/resources";
 import { listSections } from "@/lib/sections";
 import { getSettings } from "@/lib/settings";
 import { getSiteChrome } from "@/lib/site";
-import { RESOURCE_TYPES, RESOURCE_TYPE_LABELS, isResourceType } from "@/lib/types";
+import { RESOURCE_TYPE_LABELS, isResourceType } from "@/lib/types";
+import { PUBLIC_RESOURCE_TYPES } from "@/lib/public-resources";
 import { siteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -55,7 +56,7 @@ export default async function ResourceTypePage(props: { params: Promise<{ type: 
           {resources.length} published {resources.length === 1 ? label.singular.toLowerCase() : label.plural.toLowerCase()} from the {settings.siteName} research desk.
         </p>
         <div className="chip-row">
-          {RESOURCE_TYPES.map((other) => (
+          {PUBLIC_RESOURCE_TYPES.map((other) => (
             <Link
               className={`chip${other === type ? " chip-active" : ""}`}
               href={`/resources/${other}`}

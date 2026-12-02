@@ -7,7 +7,8 @@ import { listResources } from "@/lib/resources";
 import { listSections } from "@/lib/sections";
 import { getSettings } from "@/lib/settings";
 import { getSiteChrome } from "@/lib/site";
-import { RESOURCE_TYPES, RESOURCE_TYPE_LABELS } from "@/lib/types";
+import { RESOURCE_TYPE_LABELS } from "@/lib/types";
+import { isPublicResourceType, PUBLIC_RESOURCE_TYPES, publicResourcesBlurb } from "@/lib/public-resources";
 import { siteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
   return {
     title: `Resource center | ${settings.siteName}`,
-    description: settings.resourcesBlurb,
+    description: publicResourcesBlurb(settings.resourcesBlurb),
     alternates: { canonical: siteUrl("/resources") }
   };
 }
@@ -27,6 +28,8 @@ export default async function ResourceCenter() {
     listSections(),
     listResources({ status: "published" })
   ]);
+  const publicResources = resources.filter((resource) => isPublicResourceType(resource.type));
+  const resourcesBlurb = publicResourcesBlurb(settings.resourcesBlurb);
 
   return (
     <main>
@@ -40,10 +43,10 @@ export default async function ResourceCenter() {
       <section className="page-hero">
         <p className="eyebrow">{settings.resourcesEyebrow}</p>
         <h1>{settings.resourcesTitle}</h1>
-        <p className="page-hero-lede">{settings.resourcesBlurb}</p>
+        <p className="page-hero-lede">{resourcesBlurb}</p>
         <div className="chip-row">
-          {RESOURCE_TYPES.map((type) => {
-            const count = resources.filter((r) => r.type === type).length;
+          {PUBLIC_RESOURCE_TYPES.map((type) => {
+            const count = publicResources.filter((r) => r.type === type).length;
             return (
               <Link className="chip" href={`/resources/${type}`} key={type}>
                 {RESOURCE_TYPE_LABELS[type].plural} <b>{count}</b>
@@ -54,7 +57,7 @@ export default async function ResourceCenter() {
       </section>
 
       <section className="resource-listing">
-        <ResourceBrowser resources={resources} sections={sections} />
+        <ResourceBrowser resources={publicResources} sections={sections} />
       </section>
 
       <SiteFooter nav={nav} settings={settings} pages={footerPages} ad={ads.footer} />
