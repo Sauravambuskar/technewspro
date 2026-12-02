@@ -179,4 +179,70 @@
    unit after the page hydrates. */
 .news-home .site-placement{background:#0b0b0b;border-color:#2b2b2b}
 
+/* Light is an intentional newsroom palette, not an automatic colour inversion.
+   Dark remains the default; this layer is activated only by the reader. */
+html[data-site-theme="light"] .news-home{
+  --ink:#17181d;--paper:#f7f7f3;--electric:#bc0202;--acid:#e30000;--muted:#606269;--soft:#deded8;
+  background:#f7f7f3;color:#17181d
+}
+html[data-site-theme="light"] .news-home .site-header{background:#fff;border-color:#d9d9d4;color:#17181d}
+html[data-site-theme="light"] .news-home .menu-toggle span{background:#17181d}
+html[data-site-theme="light"] .news-home .notification-link,
+html[data-site-theme="light"] .news-home .search{color:#17181d}
+html[data-site-theme="light"] .news-home .theme-toggle{border-color:#c9c9c3;color:#17181d;background:#f2f2ed}
+html[data-site-theme="light"] .news-home .theme-toggle:hover{border-color:#bc0202;color:#bc0202;background:#fff}
+html[data-site-theme="light"] .news-home .main-nav{background:#fff;border-color:#d9d9d4}
+html[data-site-theme="light"] .news-home .nav-item>a,
+html[data-site-theme="light"] .news-home .nav-item>button{color:#4f5157}
+html[data-site-theme="light"] .news-home .nav-item>a:hover,
+html[data-site-theme="light"] .news-home .nav-item>button:hover{color:#bc0202;background:#f2f2ed}
+html[data-site-theme="light"] .news-home .nav-dropdown,
+html[data-site-theme="light"] .news-home .nav-drawer{background:#fff;color:#17181d;border-color:#d9d9d4}
+html[data-site-theme="light"] .news-home .nav-dropdown a,
+html[data-site-theme="light"] .news-home .drawer-col h4,
+html[data-site-theme="light"] .news-home .drawer-links{border-color:#deded8}
+html[data-site-theme="light"] .news-home .nav-dropdown a{color:#17181d}
+html[data-site-theme="light"] .news-home .search-panel-inner{background:#fff;border-color:#d9d9d4;box-shadow:0 18px 40px #1112}
+html[data-site-theme="light"] .news-home .search-panel input,
+html[data-site-theme="light"] .news-home .search-results a{color:#17181d;border-color:#deded8}
+html[data-site-theme="light"] .news-home .search-panel input::placeholder,
+html[data-site-theme="light"] .news-home .search-empty{color:#777980}
+html[data-site-theme="light"] .news-opening,
+html[data-site-theme="light"] .news-section{background:#f7f7f3}
+html[data-site-theme="light"] .news-image{background:#e2e2dc}
+html[data-site-theme="light"] .news-meta,
+html[data-site-theme="light"] .news-time,
+html[data-site-theme="light"] .news-dek{color:#66686e}
+html[data-site-theme="light"] .news-story.row-story,
+html[data-site-theme="light"] .news-category-spotlight,
+html[data-site-theme="light"] .news-category-briefs{border-color:#d9d9d4}
+html[data-site-theme="light"] .news-category-run{background:#f7f7f3}
+html[data-site-theme="light"] .news-category-spotlight:first-child{border-top-color:#bc0202}
+html[data-site-theme="light"] .news-category-heading>a,
+html[data-site-theme="light"] .news-heading>a{border-color:#c9a7a7;background:#fff}
+html[data-site-theme="light"] .news-category-heading>a:hover,
+html[data-site-theme="light"] .news-heading>a:hover{background:#bc0202;color:#fff}
+html[data-site-theme="light"] .news-events{background:#f3e8e6;color:#17181d;border-block:1px solid #e2c8c4}
+html[data-site-theme="light"] .news-event-empty{background:#fff;color:#17181d;border-color:#d6aaa4}
+html[data-site-theme="light"] .news-event-empty p{color:#62646a}
+html[data-site-theme="light"] .news-papers{background:#efefea;color:#17181d}
+html[data-site-theme="light"] .news-research-note{background:#fff;border-color:#d6d6d0}
+html[data-site-theme="light"] .news-research-note p{color:#62646a}
+html[data-site-theme="light"] .news-promotion{background:linear-gradient(135deg,#fff 35%,#f3e8e6);border-color:#d8d8d2}
+html[data-site-theme="light"] .news-promotion p{color:#62646a}
+html[data-site-theme="light"] .news-newsletter{color:#fff}
+html[data-site-theme="light"] .news-home .site-placement{background:#ecece7;border-color:#d6d6d0}
+html[data-site-theme="light"] .news-home footer{background:#eee9e5;color:#17181d;border-color:#d8bbb7}
+html[data-site-theme="light"] .news-home footer>p,
+html[data-site-theme="light"] .news-home footer>small{color:#62646a}
+html[data-site-theme="light"] .news-home .footer-links,
+html[data-site-theme="light"] .news-home footer>small{border-color:#d6cbc7}
+
+@media(max-width:540px){
+  .news-home .site-header.has-theme-toggle .header-top{grid-template-columns:32px minmax(0,1fr) auto}
+  .news-home .site-header.has-theme-toggle .header-actions{width:auto}
+  .news-home .theme-toggle{width:32px;height:36px;min-height:36px;padding:0;justify-content:center}
+  .news-home .theme-toggle span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+}
+
 

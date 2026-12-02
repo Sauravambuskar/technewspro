@@ -7,6 +7,7 @@ import type { NavEntry } from "@/lib/site";
 import type { Ad } from "@/lib/types";
 import BrandMark from "./BrandMark";
 import AdSlot from "./AdSlot";
+import ThemeToggle from "./ThemeToggle";
 
 type SearchHit = { href: string; title: string; tag: string };
 
@@ -14,7 +15,8 @@ export default function SiteHeader({
   menu,
   siteName,
   ad,
-  showNotification = true
+  showNotification = true,
+  showThemeToggle = false
 }: {
   menu: NavEntry[];
   siteName: string;
@@ -22,6 +24,8 @@ export default function SiteHeader({
   ad?: Ad;
   /** Hide the notification demo shortcut where it is not needed. */
   showNotification?: boolean;
+  /** Offer the dark/light reading palette on the editorial homepage. */
+  showThemeToggle?: boolean;
 }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -82,7 +86,7 @@ export default function SiteHeader({
 
   return (
     <>
-    <header className="site-header">
+    <header className={`site-header${showThemeToggle ? " has-theme-toggle" : ""}`}>
       <div className="header-top">
         <button
           className="menu-toggle"
@@ -102,6 +106,7 @@ export default function SiteHeader({
         </Link>
 
         <div className="header-actions">
+          {showThemeToggle && <ThemeToggle />}
           {showNotification && (
             <Link
               href="/notifications"
