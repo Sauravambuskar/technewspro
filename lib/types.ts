@@ -356,6 +356,37 @@ export function isReservedSlug(slug: string) {
 export const AD_PLACEMENTS = ["header", "article", "footer"] as const;
 export type AdPlacement = (typeof AD_PLACEMENTS)[number];
 
+/** Existing remote creatives that still need a first-party compatibility path. */
+export const LEGACY_AD_IMAGE_HOSTS = ["r.testifier.nl"] as const;
+
+export function isFirstPartyAdImageUrl(value: string) {
+  return /^\/api\/uploads\/[a-f0-9-]{36}$/i.test(value.trim());
+}
+
+export function isLegacyAdImageUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:"
+      && !url.username
+      && !url.password
+      && (LEGACY_AD_IMAGE_HOSTS as readonly string[]).includes(url.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+/** Calendar date used by campaign scheduling, fixed to the site's timezone. */
+export function currentSiteDate(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${value.year}-${value.month}-${value.day}`;
+}
+
 export const AD_PLACEMENT_LABELS: Record<
   AdPlacement,
   { label: string; hint: string; sizes: string; ratio: number }
@@ -381,10 +412,12 @@ export const AD_PLACEMENT_LABELS: Record<
 };
 
 /** Why an ad is not on the site right now — "" when it is showing. */
-export function adBlockedReason(ad: Ad, today = new Date().toISOString().slice(0, 10)): string {
+export function adBlockedReason(ad: Ad, today = currentSiteDate()): string {
   if (ad.type === "image" && !ad.image) return "No banner image yet.";
   if (ad.type === "html" && !ad.html) return "No ad code yet.";
   if (!ad.enabled) return "Switched off.";
+  const issue = adPublishIssues(ad)[0];
+  if (issue) return issue;
   if (ad.startsAt && today < ad.startsAt) return `Scheduled — starts ${ad.startsAt}.`;
   if (ad.endsAt && today > ad.endsAt) return `Finished — ended ${ad.endsAt}.`;
   return "";
@@ -404,7 +437,7 @@ export type Ad = {
   // type: "image"
   image: string;
   imageAlt: string;
-  /** Where a click goes. Clicks are counted through /api/ads/:id/click. */
+  /** Where a click goes. Public clicks use a neutral first-party redirect. */
   href: string;
 
   // type: "html" — an AdSense/GAM snippet, or any markup
@@ -430,14 +463,41 @@ export function isAdType(value: unknown): value is AdType {
 }
 
 /** True when today falls inside the ad's optional start/end window. */
-export function adIsLive(ad: Ad, today = new Date().toISOString().slice(0, 10)) {
+export function adIsLive(ad: Ad, today = currentSiteDate()) {
   if (!ad.enabled) return false;
   // An ad with nothing to show must not claim the slot — it would beat a
   // perfectly good ad behind it and then render an empty box.
-  if (ad.type === "image" ? !ad.image : !ad.html) return false;
+  if (adPublishIssues(ad).length > 0) return false;
   if (ad.startsAt && today < ad.startsAt) return false;
   if (ad.endsAt && today > ad.endsAt) return false;
   return true;
+}
+
+/** Problems that must be fixed before an ad can safely go on air. */
+export function adPublishIssues(ad: Pick<Ad, "name" | "type" | "image" | "imageAlt" | "href" | "html" | "startsAt" | "endsAt">) {
+  const issues: string[] = [];
+  const webUrl = /^https?:\/\/[^\s]+$/i;
+
+  if (!ad.name.trim()) issues.push("Add an internal campaign name.");
+
+  if (ad.type === "image") {
+    if (!ad.image.trim()) issues.push("Add a banner image.");
+    else if (!isFirstPartyAdImageUrl(ad.image) && !isLegacyAdImageUrl(ad.image)) {
+      issues.push("Upload the banner image. Direct image links are not supported by privacy browsers.");
+    }
+    if (!ad.imageAlt.trim()) issues.push("Add alt text for the banner.");
+  } else if (!ad.html.trim()) {
+    issues.push("Paste the ad network code.");
+  }
+
+  if (ad.href.trim() && !webUrl.test(ad.href)) {
+    issues.push("The click destination must start with http:// or https://.");
+  }
+  if (ad.startsAt && ad.endsAt && ad.startsAt > ad.endsAt) {
+    issues.push("The end date must be on or after the start date.");
+  }
+
+  return issues;
 }
 
 /* ------------------------------------------------------------------- forms */

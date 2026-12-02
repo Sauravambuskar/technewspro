@@ -416,17 +416,17 @@ footer { padding:45px clamp(20px,5.6vw,104px) 25px; display:grid; grid-template-
 
 /* Ad slots. An empty slot renders nothing, so these styles only ever apply
    when an ad is actually running. */
-.ad-slot { display:block; text-align:center; padding:18px clamp(20px,8vw,150px); background:#f2f1ec; border-bottom:1px solid #e1e0d9; }
-.ad-label { margin:0 0 10px; font:500 9px "DM Sans",Arial,sans-serif; letter-spacing:.14em; color:#9a9b9f; text-transform:uppercase; }
-.ad-slot img { max-width:100%; height:auto; display:inline-block; vertical-align:middle; }
+.site-placement { display:block; text-align:center; padding:18px clamp(20px,8vw,150px); background:#f2f1ec; border-bottom:1px solid #e1e0d9; }
+.placement-note { margin:0 0 10px; font:500 9px "DM Sans",Arial,sans-serif; letter-spacing:.14em; color:#9a9b9f; text-transform:uppercase; }
+.site-placement img { max-width:100%; height:auto; display:inline-block; vertical-align:middle; }
 /* An advertiser will eventually send a wrongly-sized creative; cap it so one
    bad banner can't push the whole page down. */
-.ad-header img, .ad-footer img { max-height:120px; width:auto; object-fit:contain; }
-.ad-article img { max-height:280px; width:auto; object-fit:contain; }
-.ad-slot a { display:inline-block; line-height:0; }
-.ad-article { margin:36px 0 4px; padding:18px 20px; border:1px solid #e1e0d9; border-bottom:1px solid #e1e0d9; border-radius:5px; background:#faf9f5; }
-.ad-footer { border-bottom:0; border-top:1px solid #e1e0d9; }
-@media (max-width: 620px) { .ad-slot { padding:14px 20px; } }
+.placement-header img, .placement-footer img { max-height:120px; width:auto; object-fit:contain; }
+.placement-article img { max-height:280px; width:auto; object-fit:contain; }
+.site-placement a { display:inline-block; line-height:0; }
+.placement-article { margin:36px 0 4px; padding:18px 20px; border:1px solid #e1e0d9; border-bottom:1px solid #e1e0d9; border-radius:5px; background:#faf9f5; }
+.placement-footer { border-bottom:0; border-top:1px solid #e1e0d9; }
+@media (max-width: 620px) { .site-placement { padding:14px 20px; } }
 
 /* A single unbroken string — a long URL, a pasted token, a language without
    spaces — must never widen the page. `anywhere` also feeds min-content sizing,
@@ -740,7 +740,7 @@ body { font-family:Arial,Helvetica,sans-serif; }
   /* Full-bleed artwork: the 18px gutters make a boxed photo look like a stamp. */
   .article-hero-image { height:auto; aspect-ratio:16/10; margin:24px -18px; }
   .article-body p { font-size:16.5px; line-height:1.7; margin-bottom:20px; }
-  .ad-article { margin:26px 0 4px; }
+  .placement-article { margin:26px 0 4px; }
   .article-back { margin-top:28px; padding-top:18px; }
 
   .reviews .section-heading h2 { font-size:clamp(28px,8.4vw,36px); margin-top:8px; }
@@ -763,10 +763,21 @@ body { font-family:Arial,Helvetica,sans-serif; }
 .dyn-location-row .dyn-location-button:hover:not(:disabled) { background:#e00000; }
 
 /* Keep paid media crisp and legible instead of stretching small creatives. */
-.ad-slot { overflow:hidden; }
-.ad-slot img { image-rendering:auto; object-position:center; filter:contrast(1.03) saturate(1.03); }
-.ad-header img,.ad-footer img { width:min(970px,100%); max-height:none; aspect-ratio:auto; object-fit:contain; }
-.ad-article img { width:min(580px,100%); max-height:none; object-fit:contain; }
+.site-placement { overflow:hidden; }
+.site-placement img { image-rendering:auto; object-position:center; filter:contrast(1.03) saturate(1.03); }
+.placement-header img,.placement-footer img { width:auto; max-width:min(970px,100%); max-height:120px; object-fit:contain; }
+.placement-article img { width:auto; max-width:min(580px,100%); max-height:420px; object-fit:contain; }
+.site-media-frame { display:block; width:min(970px,100%); margin:0 auto; border:0; background:transparent; }
+.placement-article .site-media-frame { width:min(580px,100%); }
+
+/* Desktop banner inventory gets a real leaderboard frame. A wrongly shaped
+   uploaded image is cropped into the slot instead of shrinking to a tiny tile
+   in the middle of a full-width strip; the ads panel still warns the editor to
+   replace it with a proper 970x90 or 728x90 creative. */
+@media (min-width:621px) {
+  .placement-header a,.placement-footer a { width:min(970px,100%); height:90px; overflow:hidden; }
+  .placement-header img,.placement-footer img { width:min(970px,100%); height:90px; max-width:none; max-height:none; object-fit:cover; object-position:center; }
+}
 
 /* Whitepapers get a recognisable research landing treatment. */
 .resource-whitepaper { background:linear-gradient(180deg,#f7f7f2 0,#fff 42%); }

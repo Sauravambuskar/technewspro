@@ -9,7 +9,9 @@ import {
   AD_TYPES,
   adBlockedReason,
   adIsLive,
+  adPublishIssues,
   formatDate,
+  isLegacyAdImageUrl,
   type Ad,
   type AdPlacement
 } from "@/lib/types";
@@ -18,6 +20,55 @@ const TYPE_LABELS: Record<(typeof AD_TYPES)[number], string> = {
   image: "Image banner",
   html: "Ad network code"
 };
+
+function previewImageSource(ad: Ad) {
+  return isLegacyAdImageUrl(ad.image)
+    ? `/api/site-media?id=${encodeURIComponent(ad.id)}&mode=image`
+    : ad.image;
+}
+
+function AdImagePreview({ ad, placement }: { ad: Ad; placement: AdPlacement }) {
+  const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const meta = AD_PLACEMENT_LABELS[placement];
+  const ratio = dimensions ? dimensions.width / dimensions.height : 0;
+  const ratioDelta = ratio ? Math.abs(ratio - meta.ratio) / meta.ratio : 0;
+  const mismatched = ratioDelta > 0.22;
+
+  useEffect(() => {
+    setDimensions(null);
+    setFailed(false);
+  }, [ad.image]);
+
+  if (failed) {
+    return (
+      <span className="adm-ad-image-error" role="status">
+        <b>Image unavailable</b>
+        The banner could not be delivered. Upload the creative again before switching this campaign on.
+      </span>
+    );
+  }
+
+  return (
+    <>
+      <img
+        src={previewImageSource(ad)}
+        alt={ad.imageAlt}
+        onLoad={(event) => {
+          const image = event.currentTarget;
+          setDimensions({ width: image.naturalWidth, height: image.naturalHeight });
+        }}
+        onError={() => setFailed(true)}
+      />
+      {dimensions && (
+        <small className={mismatched ? "adm-ad-dimension-warn" : "adm-ad-dimension-ok"}>
+          {dimensions.width} x {dimensions.height}
+          {mismatched ? ` is not shaped for this slot. Use ${meta.sizes.split(".")[0]}.` : " fits this placement."}
+        </small>
+      )}
+    </>
+  );
+}
 
 export default function AdManager({ ads }: { ads: Ad[] }) {
   const router = useRouter();
@@ -31,6 +82,17 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
   // The server component re-renders after every save; without this the list on
   // screen would keep showing whatever was in state when the page first loaded.
   useEffect(() => setDrafts(ads), [ads]);
+
+  // A bookmarked placement should reveal its campaign, not just land on a
+  // collapsed slot card.
+  useEffect(() => {
+    const match = window.location.hash.match(/^#ad-slot-(header|article|footer)$/);
+    if (!match) return;
+    const placement = match[1] as AdPlacement;
+    const campaign = ads.find((ad) => ad.placement === placement && adIsLive(ad))
+      ?? ads.find((ad) => ad.placement === placement);
+    if (campaign) setOpenId(campaign.id);
+  }, [ads]);
 
   function edit(id: string, patch: Partial<Ad>) {
     setDrafts((prev) => prev.map((ad) => (ad.id === id ? { ...ad, ...patch } : ad)));
@@ -56,7 +118,7 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
     run(async () => {
       const created = await api<Ad>("/api/ads", {
         method: "POST",
-        body: JSON.stringify({ name: "New ad", placement })
+        body: JSON.stringify({ name: `New ${AD_PLACEMENT_LABELS[placement].label.toLowerCase()}`, placement })
       });
       setDrafts((prev) => [created, ...prev]);
       setOpenId(created.id);
@@ -64,6 +126,12 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
   }
 
   function save(ad: Ad) {
+    const issues = ad.enabled ? adPublishIssues(ad) : [];
+    if (issues.length) {
+      setError(issues[0]);
+      setNote("");
+      return;
+    }
     run(() => send(`/api/ads/${ad.id}`, "PATCH", ad), `“${ad.name}” saved.`);
   }
 
@@ -89,12 +157,59 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
     }
   }
 
+  const liveByPlacement = AD_PLACEMENTS.map((placement) => ({
+    placement,
+    ad: drafts.find((ad) => ad.placement === placement && adIsLive(ad))
+  }));
+  const onAir = liveByPlacement.filter((slot) => slot.ad).length;
+  const impressions = drafts.reduce((sum, ad) => sum + ad.impressions, 0);
+  const clicks = drafts.reduce((sum, ad) => sum + ad.clicks, 0);
+  const ctr = impressions > 0 ? ((clicks / impressions) * 100).toFixed(1) : "0.0";
+
   return (
     <>
       {error && <p className="adm-note adm-note-error" role="alert">{error}</p>}
       {note && <p className="adm-note adm-note-ok" role="status">{note}</p>}
 
-      <div className="adm-card" data-tour="ad-how">
+      <section className="adm-ad-console" data-tour="ad-how" aria-labelledby="ad-inventory-title">
+        <div className="adm-ad-console-head">
+          <div>
+            <p className="adm-ad-kicker">Ad inventory</p>
+            <h2 id="ad-inventory-title">{onAir} of {AD_PLACEMENTS.length} placements on air</h2>
+            <p>See what readers are getting now, then open only the campaign you need to change.</p>
+          </div>
+          <dl className="adm-ad-metrics">
+            <div><dt>Impressions</dt><dd>{impressions.toLocaleString()}</dd></div>
+            <div><dt>Clicks</dt><dd>{clicks.toLocaleString()}</dd></div>
+            <div><dt>CTR</dt><dd>{ctr}%</dd></div>
+          </dl>
+        </div>
+
+        <div className="adm-ad-slot-rail">
+          {liveByPlacement.map(({ placement, ad }) => {
+            const meta = AD_PLACEMENT_LABELS[placement];
+            return (
+              <a
+                href={`#ad-slot-${placement}`}
+                key={placement}
+                className={ad ? "is-live" : "is-empty"}
+                onClick={() => {
+                  const campaign = ad ?? drafts.find((item) => item.placement === placement);
+                  if (campaign) setOpenId(campaign.id);
+                }}
+              >
+                <span>{meta.label}</span>
+                <b>{ad ? ad.name : "Available"}</b>
+                <small>{ad ? `${TYPE_LABELS[ad.type]} on air` : "No campaign is showing"}</small>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      <details className="adm-ad-help-card">
+        <summary>How placements and counters work</summary>
+        <div className="adm-card">
         <h2>How ads work here</h2>
         <p className="adm-card-note">
           Three slots on the public site. Each one shows a single ad at a time — the newest that is switched
@@ -119,7 +234,8 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
           so the reader still lands on the advertiser&rsquo;s page. Impressions count once per visitor per
           visit, not per page view.
         </p>
-      </div>
+        </div>
+      </details>
 
       {AD_PLACEMENTS.map((placement) => {
         const meta = AD_PLACEMENT_LABELS[placement];
@@ -127,9 +243,22 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
         const live = inSlot.find((ad) => adIsLive(ad));
 
         return (
-          <div className="adm-card" key={placement} data-tour={`ad-${placement}`}>
-            <h2>{meta.label}</h2>
-            <p className="adm-card-note">{meta.hint}</p>
+          <section
+            className="adm-card adm-ad-slot-card"
+            id={`ad-slot-${placement}`}
+            key={placement}
+            data-tour={`ad-${placement}`}
+          >
+            <div className="adm-ad-slot-head">
+              <div>
+                <p className="adm-ad-kicker">Placement</p>
+                <h2>{meta.label}</h2>
+                <p className="adm-card-note">{meta.hint}</p>
+              </div>
+              <span className={`adm-ad-air-state ${live ? "is-live" : "is-empty"}`}>
+                {live ? "On air" : "Available"}
+              </span>
+            </div>
 
             <div className={`adm-ad-status ${live ? "adm-ad-on" : ""}`}>
               {live ? (
@@ -147,12 +276,40 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
               <b>Best size</b> — {meta.sizes}
             </p>
 
+            <div className={`adm-ad-current ${live ? "is-live" : "is-empty"}`}>
+              <div className="adm-ad-current-head">
+                <div>
+                  <span>Visible on the site now</span>
+                  <b>{live ? live.name : "No campaign"}</b>
+                </div>
+                {live && <small>{TYPE_LABELS[live.type]}</small>}
+              </div>
+              {live ? (
+                <div className={`adm-ad-preview-frame adm-ad-preview-${placement}`}>
+                  <span className="adm-ad-preview-label">Advertisement</span>
+                  {live.type === "image" ? (
+                    <AdImagePreview ad={live} placement={placement} />
+                  ) : (
+                    <em>Ad-network creative is live in an isolated frame on the public site.</em>
+                  )}
+                </div>
+              ) : (
+                <p>Switch on a complete campaign below to fill this placement.</p>
+              )}
+            </div>
+
+            <div className="adm-ad-campaign-heading">
+              <b>Campaigns</b>
+              <span>{inSlot.length}</span>
+            </div>
+
             {inSlot.map((ad) => {
               const open = openId === ad.id;
               const running = adIsLive(ad);
               // Either something about the ad itself keeps it off, or it is
               // complete and in-window but another ad already claimed the slot.
               const blocked = adBlockedReason(ad);
+              const publishIssues = adPublishIssues(ad);
 
               return (
                 <div className={`adm-fb-field${open ? " adm-fb-open" : ""}`} key={ad.id}>
@@ -224,7 +381,7 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
                                 type="text"
                                 value={ad.image}
                                 onChange={(e) => edit(ad.id, { image: e.target.value })}
-                                placeholder="Paste a URL, or upload"
+                                placeholder="Upload a banner image"
                                 style={{ flex: 1 }}
                               />
                               <label
@@ -241,7 +398,7 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
                                 />
                               </label>
                             </div>
-                            <small>{meta.sizes}</small>
+                            <small>{meta.sizes} Uploading stores the creative first-party so it cannot disappear when an external host or privacy filter changes.</small>
                           </label>
 
                           <div className="adm-grid-2">
@@ -284,17 +441,17 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
                           />
                           <small>
                             Scripts in here run on the public site. Only paste code from a network you trust —
-                            it can see and change the page like any other script you add.
+                            it runs in an isolated frame so a broken tag cannot take down the newsroom.
                           </small>
                         </label>
                       )}
 
                       <div className="adm-ad-preview">
                         <p className="adm-subs-label">HOW IT WILL LOOK</p>
-                        <div className="adm-ad-preview-frame">
+                        <div className={`adm-ad-preview-frame adm-ad-preview-${placement}`}>
                           <span className="adm-ad-preview-label">Advertisement</span>
                           {ad.type === "image" && ad.image ? (
-                            <img src={ad.image} alt={ad.imageAlt} />
+                            <AdImagePreview ad={ad} placement={placement} />
                           ) : ad.type === "html" && ad.html ? (
                             <em>Network code renders here on the live site — it can&rsquo;t be previewed safely.</em>
                           ) : (
@@ -331,6 +488,13 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
                         />
                         Switched on
                       </label>
+
+                      {ad.enabled && publishIssues.length > 0 && (
+                        <div className="adm-ad-validation" role="alert">
+                          <b>Fix before this can stay on air</b>
+                          <ul>{publishIssues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
+                        </div>
+                      )}
 
                       <p className="adm-fb-key">
                         Added {formatDate(ad.createdAt.slice(0, 10))} · {ad.impressions.toLocaleString()}{" "}
@@ -371,7 +535,7 @@ export default function AdManager({ ads }: { ads: Ad[] }) {
                 advertisers without touching anything on the day.
               </small>
             )}
-          </div>
+          </section>
         );
       })}
     </>

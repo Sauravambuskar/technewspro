@@ -1,6 +1,6 @@
-import { fail, handler, ok, readJson, requireUser } from "@/lib/api";
+import { fail, handler, HttpError, ok, readJson, requireUser } from "@/lib/api";
 import { deleteAd, getAdById, updateAd } from "@/lib/ads";
-import { isAdPlacement, isAdType } from "@/lib/types";
+import { adPublishIssues, isAdPlacement, isAdType } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +20,10 @@ export const PATCH = handler(async (request: Request, ctx: Ctx) => {
   await requireUser();
   const payload = await readJson<Record<string, unknown>>(request);
 
-  const ad = await updateAd(params.id, {
+  const current = await getAdById(params.id);
+  if (!current) return fail("Ad not found.", 404);
+
+  const input = {
     name: typeof payload.name === "string" ? payload.name : undefined,
     placement: isAdPlacement(payload.placement) ? payload.placement : undefined,
     type: isAdType(payload.type) ? payload.type : undefined,
@@ -31,7 +34,27 @@ export const PATCH = handler(async (request: Request, ctx: Ctx) => {
     enabled: typeof payload.enabled === "boolean" ? payload.enabled : undefined,
     startsAt: typeof payload.startsAt === "string" ? payload.startsAt : undefined,
     endsAt: typeof payload.endsAt === "string" ? payload.endsAt : undefined
-  });
+  };
+
+  const next = {
+    ...current,
+    name: input.name ?? current.name,
+    placement: input.placement ?? current.placement,
+    type: input.type ?? current.type,
+    image: input.image ?? current.image,
+    imageAlt: input.imageAlt ?? current.imageAlt,
+    href: input.href ?? current.href,
+    html: input.html ?? current.html,
+    enabled: input.enabled ?? current.enabled,
+    startsAt: input.startsAt ?? current.startsAt,
+    endsAt: input.endsAt ?? current.endsAt
+  };
+  if (next.enabled) {
+    const issues = adPublishIssues(next);
+    if (issues.length) throw new HttpError(issues[0]);
+  }
+
+  const ad = await updateAd(params.id, input);
 
   if (!ad) return fail("Ad not found.", 404);
   return ok(ad);

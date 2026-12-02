@@ -9,17 +9,27 @@ import { useEffect } from "react";
  */
 export default function AdBeacon({ id }: { id: string }) {
   useEffect(() => {
-    const key = `tnp:ad:${id}`;
+    const key = `tnp:placement:${id}`;
     try {
       if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, "1");
+      sessionStorage.setItem(key, "pending");
     } catch {
       // Private mode or blocked storage — counting it again is harmless.
     }
 
-    fetch(`/api/ads/${id}/impression`, { method: "POST", keepalive: true }).catch(() => {
-      // A missed impression is not worth surfacing to the reader.
-    });
+    fetch(`/api/site-media?id=${encodeURIComponent(id)}&mode=view`, { method: "POST", keepalive: true })
+      .then((response) => {
+        if (!response.ok) throw new Error("Impression was not accepted.");
+        try { sessionStorage.setItem(key, "1"); } catch { /* storage is optional */ }
+      })
+      .catch(() => {
+        // Let a later page retry instead of marking a failed request as counted.
+        try {
+          if (sessionStorage.getItem(key) === "pending") sessionStorage.removeItem(key);
+        } catch {
+          // A missed impression is not worth surfacing to the reader.
+        }
+      });
   }, [id]);
 
   return null;

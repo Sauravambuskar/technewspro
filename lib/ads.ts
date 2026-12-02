@@ -5,19 +5,46 @@ const COLLECTION = "ads";
 // Ads are sold, not seeded — a new site simply has none.
 const seed = (): Ad[] => [];
 
+function text(value: unknown) {
+  return typeof value === "string" ? value : "";
+}
+
+function count(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
+}
+
+/** Repair legacy or partial records before they can reach a page or the panel. */
+function normaliseAd(value: unknown): Ad | null {
+  if (!value || typeof value !== "object") return null;
+  const ad = value as Partial<Ad>;
+  const id = text(ad.id).trim();
+  if (!id) return null;
+
+  return {
+    id,
+    name: text(ad.name).trim() || "Untitled ad",
+    placement: isAdPlacement(ad.placement) ? ad.placement : "header",
+    type: isAdType(ad.type) ? ad.type : "image",
+    image: text(ad.image).trim(),
+    imageAlt: text(ad.imageAlt).trim(),
+    href: text(ad.href).trim(),
+    html: text(ad.html).trim(),
+    enabled: ad.enabled === true,
+    startsAt: text(ad.startsAt).trim(),
+    endsAt: text(ad.endsAt).trim(),
+    impressions: count(ad.impressions),
+    clicks: count(ad.clicks),
+    createdAt: text(ad.createdAt),
+    updatedAt: text(ad.updatedAt)
+  };
+}
+
 export async function allAds(): Promise<Ad[]> {
-  const ads = await read<Ad[]>(COLLECTION, seed);
+  const stored = await read<unknown>(COLLECTION, seed);
+  const ads = Array.isArray(stored) ? stored : [];
   return ads
-    .map((ad) => ({
-      ...ad,
-      placement: isAdPlacement(ad.placement) ? ad.placement : "header",
-      type: isAdType(ad.type) ? ad.type : "image",
-      imageAlt: ad.imageAlt ?? "",
-      startsAt: ad.startsAt ?? "",
-      endsAt: ad.endsAt ?? "",
-      impressions: ad.impressions ?? 0,
-      clicks: ad.clicks ?? 0
-    }))
+    .map(normaliseAd)
+    .filter((ad): ad is Ad => ad !== null)
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 
@@ -67,7 +94,7 @@ export async function createAd(input: AdInput & { name: string }): Promise<Ad> {
     updatedAt: stamp
   };
 
-  await update<Ad[]>(COLLECTION, seed, (current) => [ad, ...current]);
+  await update<Ad[]>(COLLECTION, seed, (current) => [ad, ...(Array.isArray(current) ? current : [])]);
   return ad;
 }
 
@@ -75,7 +102,7 @@ export async function updateAd(id: string, input: AdInput): Promise<Ad | undefin
   let saved: Ad | undefined;
 
   await update<Ad[]>(COLLECTION, seed, (current) =>
-    current.map((ad) => {
+    (Array.isArray(current) ? current : []).map((ad) => {
       if (ad.id !== id) return ad;
       saved = {
         ...ad,
@@ -101,7 +128,7 @@ export async function updateAd(id: string, input: AdInput): Promise<Ad | undefin
 export async function deleteAd(id: string): Promise<boolean> {
   let removed = false;
   await update<Ad[]>(COLLECTION, seed, (current) =>
-    current.filter((ad) => {
+    (Array.isArray(current) ? current : []).filter((ad) => {
       if (ad.id !== id) return true;
       removed = true;
       return false;
@@ -112,7 +139,9 @@ export async function deleteAd(id: string): Promise<boolean> {
 
 export async function recordAdImpression(id: string) {
   await update<Ad[]>(COLLECTION, seed, (current) =>
-    current.map((ad) => (ad.id === id ? { ...ad, impressions: ad.impressions + 1 } : ad))
+    (Array.isArray(current) ? current : []).map((ad) =>
+      ad.id === id ? { ...ad, impressions: count(ad.impressions) + 1 } : ad
+    )
   );
 }
 
@@ -120,10 +149,10 @@ export async function recordAdImpression(id: string) {
 export async function recordAdClick(id: string): Promise<string | undefined> {
   let destination: string | undefined;
   await update<Ad[]>(COLLECTION, seed, (current) =>
-    current.map((ad) => {
+    (Array.isArray(current) ? current : []).map((ad) => {
       if (ad.id !== id) return ad;
       destination = ad.href;
-      return { ...ad, clicks: ad.clicks + 1 };
+      return { ...ad, clicks: count(ad.clicks) + 1 };
     })
   );
   return destination;
