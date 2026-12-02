@@ -95,7 +95,7 @@ export default async function Home() {
   return <main className="news-home" id="top">
     <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: settings.siteName, url: siteUrl(), description: settings.metaDescription }} />
     {settings.tickerEnabled && ticker.length > 0 && <section className="ticker news-ticker" aria-label="Latest updates"><span>LATEST</span><div className="ticker-track"><div className="ticker-viewport">{[...ticker,...ticker].map((item,index) => <span className="ticker-item" key={`${item.id}-${index}`} aria-hidden={index >= ticker.length || undefined}>{item.text}</span>)}</div></div></section>}
-    <SiteHeader menu={menu} siteName={settings.siteName} ad={ads.header} />
+    <SiteHeader menu={menu} siteName={settings.siteName} ad={ads.header} showNotification={false} />
     <div className="news-container">
       <section className="news-opening" aria-label="Recent posts">
         <div className="news-opening-main"><div className="news-lead-grid">{lead && <Story article={lead} variant="lead-story" description primary={lead.id === newest?.id} />}<div className="news-headlines">{rest.slice(0,3).map(article => <Story article={article} variant="text-only" primary={article.id === newest?.id} key={article.id} />)}</div></div><div className="news-three">{rest.slice(3,6).map(article => <Story article={article} key={article.id} />)}</div></div>
