@@ -1,9 +1,7 @@
 import { activeAds } from "./ads";
 import { listPages } from "./pages";
-import { listResources } from "./resources";
 import { navSections } from "./sections";
 import { getSettings } from "./settings";
-import { RESOURCE_TYPES, RESOURCE_TYPE_LABELS } from "./types";
 
 export type NavItem = { label: string; href: string };
 
@@ -15,10 +13,9 @@ export type NavEntry = NavItem & {
 
 /** Everything the header and footer need, resolved once per request. */
 export async function getSiteChrome() {
-  const [settings, sections, resources, pages, ads] = await Promise.all([
+  const [settings, sections, pages, ads] = await Promise.all([
     getSettings(),
     navSections(),
-    listResources({ status: "published" }),
     listPages("published"),
     activeAds()
   ]);
@@ -34,12 +31,12 @@ export async function getSiteChrome() {
     links: []
   }));
 
-  const resourceLinks: NavItem[] = RESOURCE_TYPES.filter((type) =>
-    resources.some((resource) => resource.type === type)
-  ).map((type) => ({
-    label: RESOURCE_TYPE_LABELS[type].plural,
-    href: `/resources/${type}`
-  }));
+  // Keep the public Resources menu focused on the requested research format.
+  // Ebooks and case studies remain available in the CMS, so this navigation
+  // change does not delete any existing content.
+  const resourceLinks: NavItem[] = [
+    { label: "White Paper", href: "/resources/whitepaper" }
+  ];
 
   // Custom pages opt in to the header and the footer independently.
   const navPages: NavEntry[] = pages
@@ -52,8 +49,7 @@ export async function getSiteChrome() {
 
   const menu: NavEntry[] = [
     ...categories,
-    { id: "whitepapers", label: "Whitepapers", href: "/resources/whitepaper", links: [] },
-    { id: "resources", label: "Resources", href: "/resources", links: [] },
+    { id: "resources", label: "Resources", href: "/resources", links: resourceLinks },
     { id: "about", label: "About Us", href: "/about", links: [] },
     { id: "contact", label: "Contact Us", href: "/contact", links: [] },
     { id: "promote-with-us", label: "Promote With Us", href: "/promote-with-us", links: [] },

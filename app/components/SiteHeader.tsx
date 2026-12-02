@@ -135,8 +135,31 @@ export default function SiteHeader({
       <nav className="main-nav" aria-label="Sections">
         <ul>
           {menu.map((section) => (
-            <li className="nav-item" key={section.id}>
-              <Link href={section.href} onClick={closeAll}>{section.label}</Link>
+            <li className={`nav-item${openMenu === section.id ? " nav-open" : ""}`} key={section.id}>
+              {section.links.length > 0 ? (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={openMenu === section.id}
+                    aria-controls={`nav-dropdown-${section.id}`}
+                    onClick={() => setOpenMenu((current) => current === section.id ? null : section.id)}
+                  >
+                    {section.label} <span className="nav-caret" aria-hidden="true" />
+                  </button>
+                  {openMenu === section.id && (
+                    <div className="nav-dropdown" id={`nav-dropdown-${section.id}`}>
+                      {section.links.map((link) => (
+                        <Link href={link.href} key={link.href} onClick={closeAll}>{link.label}</Link>
+                      ))}
+                      <Link className="nav-dropdown-all" href={section.href} onClick={closeAll}>
+                        All resources <span>&rarr;</span>
+                      </Link>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <Link href={section.href} onClick={closeAll}>{section.label}</Link>
+              )}
             </li>
           ))}
 
