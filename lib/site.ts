@@ -46,7 +46,8 @@ export async function getSiteChrome() {
   // change does not delete any existing content.
   const resourceLinks: NavItem[] = [
     { label: "Whitepapers", href: "/resources/whitepaper" },
-    { label: "Press Releases", href: "/resources/press-release" }
+    { label: "Press Releases", href: "/resources/press-release" },
+    { label: "Events & Webinars", href: "/resources/events" }
   ];
 
   // Custom pages opt in to the header and the footer independently.

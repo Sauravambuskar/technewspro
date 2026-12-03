@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import ResourceBrowser from "../components/ResourceBrowser";
+import { listArticles } from "@/lib/articles";
+import { isEventArticle } from "@/lib/events";
 import { listResources } from "@/lib/resources";
 import { listSections } from "@/lib/sections";
 import { getSettings } from "@/lib/settings";
@@ -23,12 +25,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ResourceCenter() {
-  const [{ settings, nav, menu, footerPages, ads }, sections, resources] = await Promise.all([
+  const [{ settings, nav, menu, footerPages, ads }, sections, resources, articles] = await Promise.all([
     getSiteChrome(),
     listSections(),
-    listResources({ status: "published" })
+    listResources({ status: "published" }),
+    listArticles({ status: "published" })
   ]);
   const publicResources = resources.filter((resource) => isPublicResourceType(resource.type));
+  const eventCount = articles.filter(isEventArticle).length;
   const resourcesBlurb = publicResourcesBlurb(settings.resourcesBlurb);
 
   return (
@@ -53,6 +57,9 @@ export default async function ResourceCenter() {
               </Link>
             );
           })}
+          <Link className="chip" href="/resources/events">
+            Events &amp; Webinars <b>{eventCount}</b>
+          </Link>
         </div>
       </section>
 

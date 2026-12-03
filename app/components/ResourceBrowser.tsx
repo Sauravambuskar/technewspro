@@ -54,6 +54,9 @@ export default function ResourceBrowser({ resources, sections, lockedType }: Pro
       <div className="resource-filters" role="search">
         <input
           type="search"
+          name="resource-search"
+          autoComplete="off"
+          spellCheck={false}
           placeholder="Search titles and summaries…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -105,7 +108,7 @@ export default function ResourceBrowser({ resources, sections, lockedType }: Pro
           {visible.map((resource) => (
             <article className="resource-card" key={resource.id}>
               <div className="resource-card-image">
-                {resource.image && <img src={resource.image} alt={resource.imageAlt} loading="lazy" />}
+                {resource.image && <img src={resource.image} alt={resource.imageAlt} width={800} height={520} loading="lazy" />}
                 <span className="resource-type">{RESOURCE_TYPE_LABELS[resource.type].singular}</span>
                 {resource.gated && <span className="resource-gated">Gated</span>}
               </div>

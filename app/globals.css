@@ -526,12 +526,6 @@ body { font-family:Arial,Helvetica,sans-serif; }
 .sales-brand{display:inline-flex;align-items:center;gap:8px;font-family:Arial,Helvetica,sans-serif;font-size:27px;font-weight:750;letter-spacing:-1px;color:inherit;line-height:1}.sales-brand svg{height:35px;width:39px;flex:none}.sales-brand b{color:#ff0000}.sales-brand small{display:block;font-size:7px;letter-spacing:1.8px;margin-top:5px;font-weight:400}.footer-brand .sales-brand{font-size:25px}.footer-brand .sales-brand small{font-size:6px}
 @media(max-width:700px){.sales-brand{font-size:20px;gap:4px;letter-spacing:-.7px}.sales-brand svg{height:27px;width:29px}.sales-brand small{font-size:5px;letter-spacing:1px}.footer-brand .sales-brand{font-size:25px}}
 
-/* Exact supplied raster logo. Never redraw the brand in HTML or SVG. */
-.sales-brand{display:inline-flex;align-items:center;line-height:0}
-.sales-brand .sales-brand-image{display:block;width:auto;height:58px;max-width:min(290px,48vw);object-fit:contain;border-radius:2px}
-.footer-brand .sales-brand-image{height:66px;max-width:min(300px,76vw)}
-@media(max-width:700px){.sales-brand .sales-brand-image{height:44px;max-width:190px}.footer-brand .sales-brand-image{height:56px;max-width:240px}}
-
 /* Shared public footer. The homepage established this dark red treatment;
    keeping it on the component makes every public route visually consistent. */
 .site-footer {
@@ -615,6 +609,51 @@ body { font-family:Arial,Helvetica,sans-serif; }
 @media(max-width:480px) {
   .site-footer .footer-links { grid-template-columns:1fr; padding:22px; }
   .site-footer .footer-link-group:not(:last-child) { padding-bottom:22px; border-bottom:1px solid #ffffff20; }
+}
+
+.resource-event-empty {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(320px,460px);
+  align-items:start;
+  gap:clamp(32px,7vw,90px);
+  margin-top:28px;
+  padding:clamp(30px,5vw,58px);
+  border:1px solid #cfd0ca;
+  background:#fff;
+}
+.resource-event-empty h2 { margin:0 0 14px; font-size:clamp(28px,3vw,44px); line-height:1; }
+.resource-event-empty>div>p { max-width:520px; color:#5f6168; line-height:1.6; }
+.resource-event-empty .newsletter-form { color:var(--ink); }
+.resource-event-empty .newsletter-form>p { color:#5f6168; }
+.resource-event-empty .newsletter-form form { border-color:#8b8c91; }
+.resource-event-empty .newsletter-form input { color:var(--ink); }
+@media(max-width:760px) {
+  .resource-event-empty { grid-template-columns:1fr; }
+}
+
+/* Public UI audit: resilient text, touch targets and keyboard focus. */
+h1,h2,h3,h4 { text-wrap:balance; overflow-wrap:anywhere; }
+a,button { touch-action:manipulation; }
+:where(a,button,input,select,textarea):focus-visible {
+  outline:3px solid #ff4d4d;
+  outline-offset:3px;
+}
+.skip-link {
+  position:fixed;
+  top:10px;
+  left:10px;
+  z-index:1000;
+  padding:10px 14px;
+  background:#fff;
+  color:#11131a;
+  border:2px solid #bc0202;
+  transform:translateY(-160%);
+  transition:transform .16s ease;
+}
+.skip-link:focus { transform:translateY(0); }
+.skip-target { display:block; scroll-margin-top:90px; }
+@media(prefers-reduced-motion:reduce) {
+  .skip-link { transition:none; }
 }
 
 /* Shared public header. Match the homepage's black editorial header on every

@@ -185,6 +185,7 @@ html[data-site-theme="light"] .news-home{
   background:#f7f7f3;color:#17181d
 }
 html[data-site-theme="light"] .news-home .site-header{background:#fff;border-color:#d9d9d4;color:#17181d}
+html[data-site-theme="light"] .news-home .site-header .brand{color:#17181d}
 html[data-site-theme="light"] .news-home .menu-toggle span{background:#17181d}
 html[data-site-theme="light"] .news-home .notification-link,
 html[data-site-theme="light"] .news-home .search{color:#17181d}

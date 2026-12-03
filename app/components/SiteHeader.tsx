@@ -91,6 +91,7 @@ export default function SiteHeader({
   return (
     <>
     <header className={`site-header${showThemeToggle ? " has-theme-toggle" : ""}`}>
+      <a className="skip-link" href="#after-site-header">Skip to content</a>
       <div className="header-top">
         <button
           className="menu-toggle"
@@ -227,6 +228,9 @@ export default function SiteHeader({
             <input
               ref={inputRef}
               type="text"
+              name="site-search"
+              autoComplete="off"
+              spellCheck={false}
               placeholder="Search insights, research and resources…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -241,7 +245,7 @@ export default function SiteHeader({
               aria-label="Search the site"
             />
             {query.trim() && (
-              <div className="search-results">
+              <div className="search-results" aria-live="polite">
                 {results.length > 0 ? (
                   results.map((hit) => (
                     <Link href={hit.href} key={hit.href} onClick={closeAll}>
@@ -269,6 +273,7 @@ export default function SiteHeader({
       )}
     </header>
     <AdSlot ad={ad} />
+    <span className="skip-target" id="after-site-header" tabIndex={-1} />
     </>
   );
 }

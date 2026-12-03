@@ -47,7 +47,10 @@ export default function NewsletterForm({ blurb }: { blurb: string }) {
       <form onSubmit={handleSubmit} noValidate>
         <input
           type="email"
-          placeholder="Your email address"
+          name="email"
+          autoComplete="email"
+          spellCheck={false}
+          placeholder="you@example.com…"
           aria-label="Email address"
           value={email}
           onChange={(e) => {

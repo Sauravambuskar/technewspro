@@ -4,7 +4,7 @@ import { listPages } from "@/lib/pages";
 import { listResources } from "@/lib/resources";
 import { listSections } from "@/lib/sections";
 import { siteUrl } from "@/lib/seo";
-import { RESOURCE_TYPES } from "@/lib/types";
+import { isPublicResourceType, PUBLIC_RESOURCE_TYPES } from "@/lib/public-resources";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: siteUrl("/"), changeFrequency: "daily", priority: 1 },
     { url: siteUrl("/category"), changeFrequency: "daily", priority: 0.9 },
     { url: siteUrl("/resources"), changeFrequency: "weekly", priority: 0.9 },
+    { url: siteUrl("/resources/events"), changeFrequency: "weekly", priority: 0.8 },
     { url: siteUrl("/about"), changeFrequency: "monthly", priority: 0.6 },
     { url: siteUrl("/contact"), changeFrequency: "monthly", priority: 0.6 },
     { url: siteUrl("/promote-with-us"), changeFrequency: "monthly", priority: 0.7 }
@@ -43,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           priority: 0.6
         }))
     ),
-    ...RESOURCE_TYPES.map((type) => ({
+    ...PUBLIC_RESOURCE_TYPES.map((type) => ({
       url: siteUrl(`/resources/${type}`),
       changeFrequency: "weekly" as const,
       priority: 0.7
@@ -58,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8
       })),
     ...resources
-      .filter((resource) => resource.seo.index)
+      .filter((resource) => resource.seo.index && isPublicResourceType(resource.type))
       .map((resource) => ({
         url: siteUrl(`/resources/${resource.type}/${resource.slug}`),
         lastModified: new Date(resource.updatedAt),

@@ -30,6 +30,8 @@ export default function AdSlot({ ad, className = "" }: { ad?: Ad; className?: st
     <img
       src={imageSource}
       alt={ad.imageAlt}
+      width={1200}
+      height={300}
       onLoad={() => setImageState("loaded")}
       onError={() => setImageState("failed")}
     />

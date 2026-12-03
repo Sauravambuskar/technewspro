@@ -1,6 +1,6 @@
 export default function BrandMark() {
   return (
-    <span className="sales-brand" style={{ lineHeight: 1 }}>
+    <span className="sales-brand" style={{ lineHeight: 1 }} translate="no">
       <svg viewBox="0 0 82 76" fill="none" aria-hidden="true">
         <path d="M9 45 25 50v22L9 67V45Z" fill="#d40000" />
         <path d="m25 50 6-4v22l-6 4V50Z" fill="#850000" />

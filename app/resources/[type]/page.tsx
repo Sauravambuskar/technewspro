@@ -65,6 +65,7 @@ export default async function ResourceTypePage(props: { params: Promise<{ type: 
               {RESOURCE_TYPE_LABELS[other].plural}
             </Link>
           ))}
+          <Link className="chip" href="/resources/events">Events &amp; Webinars</Link>
         </div>
       </section>
 

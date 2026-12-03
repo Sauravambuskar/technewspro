@@ -24,6 +24,6 @@ export function isPublicResourceType(value: unknown): value is PublicResourceTyp
 export function publicResourcesBlurb(blurb: string) {
   return blurb.replace(
     "Whitepapers, ebooks, case studies and announcements",
-    "Whitepapers and press releases"
+    "Whitepapers, press releases, events and webinars"
   );
 }
