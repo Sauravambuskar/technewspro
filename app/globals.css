@@ -727,6 +727,32 @@ a,button { touch-action:manipulation; }
 .site-header .search-panel input::placeholder,
 .site-header .search-empty { color:#aaa; }
 .site-header .search-results a { color:#fff; border-bottom-color:#333; }
+
+/* The light switch belongs to the shared header contract, so detail routes
+   receive the same usable header palette as the homepage. */
+html[data-site-theme="light"] .site-header { background:#fff; border-color:#d9d9d4; color:#17181d; }
+html[data-site-theme="light"] .site-header .brand { color:#17181d; }
+html[data-site-theme="light"] .site-header .menu-toggle span { background:#17181d; }
+html[data-site-theme="light"] .site-header .notification-link,
+html[data-site-theme="light"] .site-header .search { color:#17181d; }
+html[data-site-theme="light"] .site-header .theme-toggle { border-color:#c9c9c3; color:#17181d; background:#f2f2ed; }
+html[data-site-theme="light"] .site-header .theme-toggle:hover { border-color:#bc0202; color:#bc0202; background:#fff; }
+html[data-site-theme="light"] .site-header .main-nav { background:#fff; border-color:#d9d9d4; }
+html[data-site-theme="light"] .site-header .nav-item>a,
+html[data-site-theme="light"] .site-header .nav-item>button { color:#4f5157; }
+html[data-site-theme="light"] .site-header .nav-item>a:hover,
+html[data-site-theme="light"] .site-header .nav-item>button:hover { color:#bc0202; background:#f2f2ed; }
+html[data-site-theme="light"] .site-header .nav-dropdown,
+html[data-site-theme="light"] .site-header .nav-drawer { background:#fff; color:#17181d; border-color:#d9d9d4; }
+html[data-site-theme="light"] .site-header .nav-dropdown a,
+html[data-site-theme="light"] .site-header .drawer-col h4,
+html[data-site-theme="light"] .site-header .drawer-links { border-color:#deded8; }
+html[data-site-theme="light"] .site-header .nav-dropdown a { color:#17181d; }
+html[data-site-theme="light"] .site-header .search-panel-inner { background:#fff; border-color:#d9d9d4; box-shadow:0 18px 40px #1112; }
+html[data-site-theme="light"] .site-header .search-panel input,
+html[data-site-theme="light"] .site-header .search-results a { color:#17181d; border-color:#deded8; }
+html[data-site-theme="light"] .site-header .search-panel input::placeholder,
+html[data-site-theme="light"] .site-header .search-empty { color:#777980; }
 @media(min-width:1500px) {
   .site-header .header-top { max-width:1484px; }
   .site-header .main-nav>ul { gap:24px; }
@@ -783,6 +809,10 @@ a,button { touch-action:manipulation; }
   .site-header .search-panel-inner { padding:16px 14px; }
   .site-header .nav-drawer { padding:22px 16px 28px; max-height:calc(100dvh - 62px); }
   .site-header .drawer-grid { grid-template-columns:1fr; gap:19px; }
+  .site-header.has-theme-toggle .header-top { grid-template-columns:32px minmax(0,1fr) auto; }
+  .site-header.has-theme-toggle .header-actions { width:auto; }
+  .site-header .theme-toggle { width:32px; height:36px; min-height:36px; padding:0; justify-content:center; }
+  .site-header .theme-toggle span { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 }
 
 /* Article reading view on a phone. The desktop rhythm — 60px of air above the

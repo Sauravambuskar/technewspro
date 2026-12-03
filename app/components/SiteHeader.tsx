@@ -15,16 +15,16 @@ export default function SiteHeader({
   menu,
   siteName,
   ad,
-  showNotification = true,
-  showThemeToggle = false
+  showNotification = false,
+  showThemeToggle = true
 }: {
   menu: NavEntry[];
   siteName: string;
   /** The live header banner, when one is running. */
   ad?: Ad;
-  /** Hide the notification demo shortcut where it is not needed. */
+  /** The public header no longer advertises the notification demo. */
   showNotification?: boolean;
-  /** Offer the dark/light reading palette on the editorial homepage. */
+  /** Offer the same dark/light reading palette across public pages. */
   showThemeToggle?: boolean;
 }) {
   const [searchOpen, setSearchOpen] = useState(false);

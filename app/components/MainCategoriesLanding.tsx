@@ -7,23 +7,16 @@ import { listSections } from "@/lib/sections";
 import { getSiteChrome } from "@/lib/site";
 
 export default async function MainCategoriesLanding() {
-  const [{ settings, nav, footerPages, ads }, sections, published] = await Promise.all([
+  const [{ settings, nav, menu, footerPages, ads }, sections, published] = await Promise.all([
     getSiteChrome(),
     listSections(),
     listArticles({ status: "published" })
   ]);
 
-  const mainCategoryMenu = sections.map((section) => ({
-    id: section.id,
-    label: section.label,
-    href: `/category/${section.id}`,
-    links: []
-  }));
-
   return (
     <main>
       <div className="topline" />
-      <SiteHeader menu={mainCategoryMenu} siteName={settings.siteName} ad={ads.header} />
+      <SiteHeader menu={menu} siteName={settings.siteName} ad={ads.header} />
 
       <section className="categories main-categories-version">
         <div className="section-heading">
