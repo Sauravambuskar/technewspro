@@ -262,4 +262,9 @@ html[data-site-theme="light"] .news-home .footer-link-group h2{color:#980000}
   .news-home .site-footer .footer-links{grid-template-columns:1fr}
 }
 
+/* Use the real reusable brand mark inside the newsletter phone mockup. */
+.newsletter-phone-brand{display:flex;justify-content:center;align-items:center;min-height:28px}
+.newsletter-phone-brand .sales-brand{gap:5px;color:#000;font-size:16px;font-weight:750;letter-spacing:-.6px;line-height:1}
+.newsletter-phone-brand .sales-brand svg{width:25px;height:25px}
+
 
