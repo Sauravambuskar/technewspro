@@ -245,4 +245,20 @@ html[data-site-theme="light"] .news-home footer>small{border-color:#d6cbc7}
   .news-home .theme-toggle span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 }
 
+/* The shared footer is grouped, so its columns stay aligned as link counts change. */
+.news-home .site-footer .footer-links{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:32px;
+  font-size:12px;
+}
+html[data-site-theme="light"] .news-home .footer-links a{color:#17181d}
+html[data-site-theme="light"] .news-home .footer-links a:hover,
+html[data-site-theme="light"] .news-home .footer-link-group h2{color:#980000}
+@media(max-width:1000px){
+  .news-home .site-footer .footer-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+}
+@media(max-width:480px){
+  .news-home .site-footer .footer-links{grid-template-columns:1fr}
+}
+
 

@@ -18,6 +18,38 @@ export default function SiteFooter({
   /** The live above-the-footer banner, when one is running. */
   ad?: Ad;
 }) {
+  const seen = new Set<string>();
+  const uniqueLinks = (items: NavItem[]) => items.filter((item) => {
+    const href = item.href.replace(/\/+$/, "") || "/";
+    if (seen.has(href)) return false;
+    seen.add(href);
+    return true;
+  });
+
+  const linkGroups = [
+    {
+      title: "Categories",
+      links: uniqueLinks(nav)
+    },
+    {
+      title: "Explore",
+      links: uniqueLinks([
+        { label: "All categories", href: "/category" },
+        { label: "Resource center", href: "/resources" },
+        { label: "Newsletter", href: "/#newsletter" }
+      ])
+    },
+    {
+      title: "Company",
+      links: uniqueLinks([
+        { label: "About us", href: "/about" },
+        { label: "Contact us", href: "/contact" },
+        { label: "Promote with us", href: "/promote-with-us" },
+        ...pages
+      ])
+    }
+  ];
+
   return (
     <>
       <AdSlot ad={ad} />
@@ -26,17 +58,18 @@ export default function SiteFooter({
           <BrandMark />
         </Link>
         <p>{settings.footerTagline}</p>
-        <div className="footer-links">
-          {nav.map((item) => <Link href={item.href} key={item.href}>{item.label}</Link>)}
-          <Link href="/category">All categories</Link>
-          <Link href="/resources">Resources</Link>
-          <Link href="/about">About us</Link>
-          <Link href="/contact">Contact us</Link>
-          <Link href="/promote-with-us">Promote with us</Link>
-          <Link href="/notifications">Notifications demo</Link>
-          <Link href="/#newsletter">Newsletter</Link>
-          {pages.map((page) => <Link href={page.href} key={page.href}>{page.label}</Link>)}
-        </div>
+        <nav className="footer-links" aria-label="Footer navigation">
+          {linkGroups.map((group) => (
+            <section className="footer-link-group" key={group.title}>
+              <h2>{group.title}</h2>
+              <div>
+                {group.links.map((item) => (
+                  <Link href={item.href} key={item.href}>{item.label}</Link>
+                ))}
+              </div>
+            </section>
+          ))}
+        </nav>
         <div className="socials">
           {settings.socials.map((social) => (
             <a key={social.id} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label}>

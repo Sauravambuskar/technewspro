@@ -11,6 +11,16 @@ export type NavEntry = NavItem & {
   links: NavItem[];
 };
 
+function uniqueByHref<T extends NavItem>(items: T[]): T[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const href = item.href.replace(/\/+$/, "") || "/";
+    if (seen.has(href)) return false;
+    seen.add(href);
+    return true;
+  });
+}
+
 /** Everything the header and footer need, resolved once per request. */
 export async function getSiteChrome() {
   const [settings, sections, pages, ads] = await Promise.all([
@@ -43,18 +53,18 @@ export async function getSiteChrome() {
     .filter((page) => page.showInNav)
     .map((page) => ({ id: `page-${page.id}`, label: page.title, href: `/${page.slug}`, links: [] }));
 
-  const footerPages: NavItem[] = pages
+  const footerPages: NavItem[] = uniqueByHref(pages
     .filter((page) => page.showInFooter)
-    .map((page) => ({ label: page.title, href: `/${page.slug}` }));
+    .map((page) => ({ label: page.title, href: `/${page.slug}` })));
 
-  const menu: NavEntry[] = [
+  const menu: NavEntry[] = uniqueByHref([
     ...categories,
     { id: "resources", label: "Resources", href: "/resources", links: resourceLinks },
     { id: "about", label: "About Us", href: "/about", links: [] },
     { id: "contact", label: "Contact Us", href: "/contact", links: [] },
     { id: "promote-with-us", label: "Promote With Us", href: "/promote-with-us", links: [] },
     ...navPages
-  ];
+  ]);
 
   // Footer columns
   const nav: NavItem[] = categories.map(({ label, href }) => ({ label, href }));
