@@ -233,6 +233,7 @@ html[data-site-theme="light"] .news-promotion p{color:#62646a}
 html[data-site-theme="light"] .news-newsletter{color:#fff}
 html[data-site-theme="light"] .news-home .site-placement{background:#ecece7;border-color:#d6d6d0}
 html[data-site-theme="light"] .news-home footer{background:#eee9e5;color:#17181d;border-color:#d8bbb7}
+html[data-site-theme="light"] .news-home .site-footer .footer-brand{color:#17181d}
 html[data-site-theme="light"] .news-home footer>p,
 html[data-site-theme="light"] .news-home footer>small{color:#62646a}
 html[data-site-theme="light"] .news-home .footer-links,
