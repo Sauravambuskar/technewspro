@@ -8,27 +8,28 @@ import { listResources } from "@/lib/resources";
 import { listSections } from "@/lib/sections";
 import { getSettings } from "@/lib/settings";
 import { getSiteChrome } from "@/lib/site";
-import { RESOURCE_TYPE_LABELS, isResourceType } from "@/lib/types";
-import { PUBLIC_RESOURCE_TYPES } from "@/lib/public-resources";
+import { RESOURCE_TYPE_LABELS } from "@/lib/types";
+import { isPublicResourceType, PUBLIC_RESOURCE_LANDING_COPY, PUBLIC_RESOURCE_TYPES } from "@/lib/public-resources";
 import { siteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(props: { params: Promise<{ type: string }> }): Promise<Metadata> {
   const params = await props.params;
-  if (!isResourceType(params.type)) return {};
+  if (!isPublicResourceType(params.type)) return {};
   const settings = await getSettings();
   const label = RESOURCE_TYPE_LABELS[params.type].plural;
+  const copy = PUBLIC_RESOURCE_LANDING_COPY[params.type];
   return {
     title: `${label} | ${settings.siteName}`,
-    description: `${label} from the ${settings.siteName} research desk.`,
+    description: copy.description,
     alternates: { canonical: siteUrl(`/resources/${params.type}`) }
   };
 }
 
 export default async function ResourceTypePage(props: { params: Promise<{ type: string }> }) {
   const params = await props.params;
-  if (!isResourceType(params.type)) notFound();
+  if (!isPublicResourceType(params.type)) notFound();
   const type = params.type;
 
   const [{ settings, nav, menu, footerPages, ads }, sections, resources] = await Promise.all([
@@ -38,6 +39,7 @@ export default async function ResourceTypePage(props: { params: Promise<{ type: 
   ]);
 
   const label = RESOURCE_TYPE_LABELS[type];
+  const copy = PUBLIC_RESOURCE_LANDING_COPY[type];
 
   return (
     <main>
@@ -51,10 +53,8 @@ export default async function ResourceTypePage(props: { params: Promise<{ type: 
 
       <section className="page-hero">
         <p className="eyebrow">RESOURCE CENTER</p>
-        <h1>{label.plural}.</h1>
-        <p className="page-hero-lede">
-          {resources.length} published {resources.length === 1 ? label.singular.toLowerCase() : label.plural.toLowerCase()} from the {settings.siteName} research desk.
-        </p>
+        <h1>{copy.title}</h1>
+        <p className="page-hero-lede">{copy.description}</p>
         <div className="chip-row">
           {PUBLIC_RESOURCE_TYPES.map((other) => (
             <Link

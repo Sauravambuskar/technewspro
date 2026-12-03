@@ -45,7 +45,8 @@ export async function getSiteChrome() {
   // Ebooks and case studies remain available in the CMS, so this navigation
   // change does not delete any existing content.
   const resourceLinks: NavItem[] = [
-    { label: "White Paper", href: "/resources/whitepaper" }
+    { label: "Whitepapers", href: "/resources/whitepaper" },
+    { label: "Press Releases", href: "/resources/press-release" }
   ];
 
   // Custom pages opt in to the header and the footer independently.

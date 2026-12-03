@@ -42,6 +42,10 @@ export default function SiteHeader({
     setOpenMenu(null);
   }
 
+  function supportsHover() {
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  }
+
   useEffect(() => {
     if (searchOpen) inputRef.current?.focus();
   }, [searchOpen]);
@@ -145,7 +149,16 @@ export default function SiteHeader({
       <nav className="main-nav" aria-label="Sections">
         <ul>
           {menu.map((section) => (
-            <li className={`nav-item${openMenu === section.id ? " nav-open" : ""}`} key={section.id}>
+            <li
+              className={`nav-item${openMenu === section.id ? " nav-open" : ""}`}
+              key={section.id}
+              onMouseEnter={() => {
+                if (section.links.length > 0 && supportsHover()) setOpenMenu(section.id);
+              }}
+              onMouseLeave={() => {
+                if (section.links.length > 0 && supportsHover()) setOpenMenu(null);
+              }}
+            >
               {section.links.length > 0 ? (
                 <>
                   <button
