@@ -267,4 +267,8 @@ html[data-site-theme="light"] .news-home .footer-link-group h2{color:#980000}
 .newsletter-phone-brand .sales-brand{gap:5px;color:#000;font-size:16px;font-weight:750;letter-spacing:-.6px;line-height:1}
 .newsletter-phone-brand .sales-brand svg{width:25px;height:25px}
 
+/* Brand marks are navigation anchors, not animated content. Keep every placed
+   logo visually stable while preserving the homepage hover treatment on links. */
+.news-home a.brand:hover{color:inherit}
+
 
