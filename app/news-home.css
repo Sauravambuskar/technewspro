@@ -125,8 +125,7 @@
   .news-meta{font-size:9px}
 }
 
-/* Compact category desks: the asymmetric rhythm mirrors Latest Blogs while
-   keeping four category sections concise enough for the homepage. */
+/* Compact category desks keep all five editorial beats concise enough for the homepage. */
 .news-category-run{padding:12px 0 46px;background:#000}
 .news-category-spotlight{padding:38px 0;border-top:1px solid #2b2b2b}
 .news-category-spotlight:first-child{border-top-color:#6d3030}
