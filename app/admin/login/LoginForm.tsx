@@ -17,7 +17,11 @@ export default function LoginForm({ defaultEmail }: { defaultEmail: string }) {
     setError("");
     try {
       await send("/api/auth/login", "POST", { email, password });
-      router.replace("/admin");
+      const hash = window.location.hash;
+      const destination = /^#ad-slot-(header|article|footer)$/.test(hash)
+        ? `/admin/ads${hash}`
+        : "/admin";
+      router.replace(destination);
       router.refresh();
     } catch (caught) {
       setError((caught as Error).message);
